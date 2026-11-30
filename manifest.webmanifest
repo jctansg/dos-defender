@@ -1,0 +1,18 @@
+{
+  "name": "DOS Defender",
+  "short_name": "DOS Defender",
+  "description": "A retro network-security simulation: malicious requests flood your server and you must inspect, filter and block threats before the system collapses.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030810",
+  "theme_color": "#030810",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
