@@ -20,7 +20,19 @@ applyStaticI18n();
 
 // ═══════════════════════ AUDIO ═══════════════════════
 let audioCtx=null, soundOn=true, ambNode=null;
+/**
+ * Lazily create (and reuse) the shared AudioContext.
+ * * @returns {AudioContext} the singleton context
+ */
 function getAC(){ if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+/**
+ * Play one synthesised note; no-op when sound is muted.
+ * * @param {number} freq - oscillator frequency in Hz
+ * * @param {string} type - waveform ('sine', 'square', 'sawtooth', …)
+ * * @param {number} dur - duration in seconds
+ * * @param {number} [vol=0.14] - peak gain
+ * * Side effect: schedules an oscillator on the shared AudioContext.
+ */
 function tone(freq,type,dur,vol=0.14){
   if(!soundOn) return;
   try{ const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
@@ -37,11 +49,18 @@ const sfx={
   levelup: ()=>{ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'sine',0.14,0.09),i*75)); },
   crash:   ()=>{ for(let i=0;i<7;i++) setTimeout(()=>tone(70+Math.random()*200,'sawtooth',0.28,0.22),i*52); },
 };
+/**
+ * Start the low 55 Hz ambient drone, if sound is on.
+ * * Side effect: creates the ambNode oscillator; safe to call repeatedly.
+ */
 function startAmbient(){
   if(!soundOn) return;
   try{ const ac=getAC();ambNode=ac.createOscillator();const g=ac.createGain();
     ambNode.connect(g);g.connect(ac.destination);ambNode.type='sine';ambNode.frequency.value=55;g.gain.value=0.016;ambNode.start(); }catch(e){}
 }
+/**
+ * Stop the ambient drone if it is playing; safe to call repeatedly.
+ */
 function stopAmbient(){ if(ambNode){try{ambNode.stop();}catch(e){}ambNode=null;} }
 
 // ═══════════════════════ LEVELS ═══════════════════════
@@ -65,10 +84,28 @@ const XP_PER_LEVEL=12; // ≈12 served users or 6 filtered attackers per level
 // Per-level accent colour (was `color` on each LEVELS entry in the original).
 const LEVEL_COLORS=['#00ff88','#00ff88','#44ffaa','#aaff00','#ffee00','#ffaa00','#ff7700','#ff4400','#ff2222','#ff0055'];
 let currentLevel=0, xp=0, lvlUpTimer=0;
+/**
+ * Tuning record of the current level, clamped to the last entry.
+ * * @returns {object} the active LEVELS entry
+ */
 function getLvl(){ return LEVELS[Math.min(currentLevel,LEVELS.length-1)]; }
+/**
+ * Accent colour for a level index, clamped to the palette length.
+ * * @param {number} i - 0-based level index
+ * * @returns {string} hex colour
+ */
 function lvlColor(i){ return LEVEL_COLORS[Math.min(i,LEVEL_COLORS.length-1)]; }
+/**
+ * Localized display name of a level (lvl.N i18n key).
+ * * @param {number} i - 0-based level index
+ * * @returns {string}
+ */
 function lvlLabel(i){ return t('lvl.'+(i+1)); }
-
+/**
+ * Add XP and roll over level-ups (each level costs XP_PER_LEVEL).
+ * * Side effects: may call doLevelUp, updates xpBar/levelDisplay/lvlBadge DOM.
+ * * @param {number} n - XP to add (1 per served user, 2 per filtered attacker)
+ */
 function gainXP(n){
   xp+=n;
   while(xp>=XP_PER_LEVEL && currentLevel<LEVELS.length-1){
@@ -81,6 +118,11 @@ function gainXP(n){
   const b=document.getElementById('lvlBadge');
   b.style.color=c; b.style.borderColor=c;
 }
+/**
+ * Flash the level-up banner in the new level's colour, arm its auto-hide
+ * * timer and play the fanfare.
+ * * Side effects: DOM (lvlBanner) and sfx.levelup().
+ */
 function doLevelUp(){
   const lvl=getLvl();
   const el=document.getElementById('lvlBanner');
@@ -100,6 +142,11 @@ let serverLoad=0,score=0,penalties=0,filtered=0;
 let peakLoad=0,startTime=0,shakeFrames=0,frameId=null;
 
 const TOPBAR_H=56;
+/**
+ * Size the canvas backing store to the window minus the HUD and top bar.
+ * * JS measures the live DOM because the HUD height changes with wrapping;
+ * * CSS size must equal pixel size so pointer coords map 1:1 to game coords.
+ */
 function resizeCanvas(){
   // Canvas CSS size must match its pixel size so game coords == screen coords;
   // JS measures the live DOM because the HUD height changes with wrapping.
@@ -111,6 +158,15 @@ function resizeCanvas(){
 // ═══════════════════════ PERSON ICON DRAWING ═══════════════════════
 // Draws a detailed person figure at (cx,cy) with total height ~2r.
 // (cx,cy) anchors the HEAD centre — the body is drawn below it.
+/**
+ * Draw a person figure at (cx,cy) with total height ~2r.
+ * * (cx,cy) anchors the HEAD centre — the body is drawn below it.
+ * * @param {number} cx - head centre x
+ * * @param {number} cy - head centre y
+ * * @param {number} r - figure scale (≈4.4% of the short side at spawn)
+ * * @param {boolean} isZombie - true = red attacker skull, false = green user
+ * * @param {number} [alpha=1] - overall opacity
+ */
 function drawPerson(cx, cy, r, isZombie, alpha){
   if(alpha===undefined) alpha=1;
   ctx.save();
@@ -213,6 +269,11 @@ function drawPerson(cx, cy, r, isZombie, alpha){
 // ═══════════════════════ SPAWN ═══════════════════════
 // Entities spawn just off-screen on a random edge and walk toward the
 // server at screen centre. isZombie marks attackers (red) vs users (green).
+/**
+ * Create an entity just off a random canvas edge, walking toward the server.
+ * * @returns {object} entity record {x,y,isZombie,speed,r,wobble,wSpd,dying,
+ * *   deathT,opacity,trail}
+ */
 function spawnEntity(){
   const cfg=getLvl();
   const isZombie=Math.random()<cfg.zRatio;
@@ -231,9 +292,20 @@ function spawnEntity(){
   };
 }
 
+/**
+ * Server position — screen centre, where every entity converges.
+ * * @returns {{x:number,y:number}} canvas coords
+ */
 function serverPos(){ return{x:canvas.width/2,y:canvas.height/2}; }
 
 // ═══════════════════════ PARTICLES ═══════════════════════
+/**
+ * Emit n explosion particles at (x,y).
+ * * @param {number} x - spawn x
+ * * @param {number} y - spawn y
+ * * @param {string} color - CSS colour
+ * * @param {number} [n=12] - particle count
+ */
 function burst(x,y,color,n){
   n=n||12;
   for(let i=0;i<n;i++){
@@ -242,6 +314,10 @@ function burst(x,y,color,n){
       life:1,decay:0.04+Math.random()*0.04,color,size:2.5+Math.random()*5});
   }
 }
+/**
+ * Advance all particles one frame (velocity, drag, life) and cull dead ones.
+ * * Side effect: mutates and splices the particles array.
+ */
 function tickParticles(){
   for(let i=particles.length-1;i>=0;i--){
     const p=particles[i];
@@ -249,6 +325,9 @@ function tickParticles(){
     p.life-=p.decay;if(p.life<=0)particles.splice(i,1);
   }
 }
+/**
+ * Render every live particle; alpha and radius shrink with remaining life.
+ */
 function drawParticles(){
   particles.forEach(p=>{
     ctx.globalAlpha=p.life*0.85;
@@ -259,12 +338,19 @@ function drawParticles(){
 }
 
 // ═══════════════════════ BG / SERVER ═══════════════════════
+/**
+ * Faint 36 px grid backdrop.
+ */
 function drawGrid(){
   ctx.strokeStyle='rgba(0,255,136,0.033)'; ctx.lineWidth=1;
   for(let x=0;x<canvas.width;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
   for(let y=0;y<canvas.height;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
 }
 
+/**
+ * Danger overlay: pulsing red vignette from 60→100 load, plus a "CRITICAL"
+ * * banner once load passes 80 (near collapse).
+ */
 function drawDanger(){
   if(serverLoad<60) return; // red vignette fades in from 60→100 load
   const tt=Date.now()/300;
@@ -278,6 +364,13 @@ function drawDanger(){
   }
 }
 
+/**
+ * Draw the pulsing server core at (cx,cy): danger halo, outer + spinning
+ * * rings, monitor icon and blinking status light; palette turns red above
+ * * 65 load.
+ * * @param {number} cx - centre x
+ * * @param {number} cy - centre y
+ */
 function drawServer(cx,cy){
   const tt=Date.now()/1000;
   const pulse=1+Math.sin(tt*2)*0.032;
@@ -328,6 +421,11 @@ function drawServer(cx,cy){
 }
 
 // ═══════════════════════ ENTITY DRAW ═══════════════════════
+/**
+ * Draw one entity with a wobble offset and a 5-frame ghost trail; fades out
+ * * while dying.
+ * * @param {object} e - entity record
+ */
 function drawEntity(e){
   e.wobble+=e.wSpd;
   const px=e.x+Math.sin(e.wobble)*2.2;
@@ -342,6 +440,10 @@ function drawEntity(e){
   drawPerson(px,py,e.r,e.isZombie,e.dying?e.opacity:1);
 }
 
+/**
+ * Dashed "connection" lines from the server to each entity within 190 px,
+ * * alpha fading with distance; skipped for dying entities.
+ */
 function drawLines(){
   const sp=serverPos();
   entities.forEach(e=>{
@@ -357,6 +459,12 @@ function drawLines(){
 }
 
 // ═══════════════════════ LOOP ═══════════════════════════════
+/**
+ * Main rAF frame: spawn, move, resolve collisions, draw, decay server load,
+ * * then reschedule itself. Attacker breaches add load (collapse at 100),
+ * * user arrivals score +1 XP.
+ * * Side effects: mutates all game state, canvas and HUD DOM.
+ */
 function loop(){
   if(!gameRunning)return;
   ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -403,6 +511,10 @@ function loop(){
   frameId=requestAnimationFrame(loop);
 }
 
+/**
+ * Push serverLoad and counters into the HUD DOM; load-bar colour follows
+ * * thresholds (<40 green, <70 amber, else red).
+ */
 function updateHUD(){
   const l=Math.round(serverLoad);
   document.getElementById('loadPct').textContent=l+'%';
@@ -416,6 +528,13 @@ function updateHUD(){
 // ═══════════════════════ TAP / CLICK ═══════════════════════
 // Tapping an entity "filters" it. Correct call = red attacker (+score/XP).
 // Wrong call = green user blocked: penalty, small load increase, run may end.
+/**
+ * Filter the tapped entity if it is inside its hit zone. Attacker = +2 XP
+ * * and +score; blocking a legit user = penalty and +5 load, which may
+ * * trigger a delayed crash.
+ * * @param {number} cx - clientX of the tap
+ * * @param {number} cy - clientY of the tap
+ */
 function handleTap(cx,cy){
   if(!gameRunning)return;
   const rect=canvas.getBoundingClientRect();
@@ -437,6 +556,11 @@ canvas.addEventListener('click',ev=>{ev.preventDefault();handleTap(ev.clientX,ev
 canvas.addEventListener('touchstart',ev=>{ev.preventDefault();Array.from(ev.changedTouches).forEach(tp=>handleTap(tp.clientX,tp.clientY));},{passive:false});
 
 // ═══════════════════════ CRASH ═══════════════════════
+/**
+ * End the run: stop audio and the rAF loop, fill the post-mortem report
+ * * fields, pick a summary tier from penalties/score/level/uptime and show
+ * * the end screen.
+ */
 function crashServer(){
   gameRunning=false;stopAmbient();sfx.crash();
   if(frameId)cancelAnimationFrame(frameId);
@@ -463,8 +587,16 @@ function crashServer(){
 }
 
 // ═══════════════════════ SCREENS / START ═══════════════════════
+/**
+ * Switch the visible .screen overlay.
+ * * @param {string} id - element id of the screen to activate
+ */
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
 
+/**
+ * Reset all run state (entities, score, level, XP, timers) and start the
+ * * game screen with a fresh rAF loop.
+ */
 function startGame(){
   entities=[];particles=[];
   serverLoad=0;score=0;penalties=0;filtered=0;
@@ -511,6 +643,10 @@ if (langSelect) {
   const langFull = langBtn.querySelector('.lang-full');
   const langCode = langBtn.querySelector('.lang-code');
   const curFile = location.pathname.split('/').pop() || 'index.html';
+  /**
+   * Highlight the menu item matching the current page file (aria-selected)
+   * * and sync the button's full name and code label.
+   */
   const markLang = () => {
     langItems.forEach(li => {
       const on = li.dataset.value === curFile;
@@ -518,6 +654,9 @@ if (langSelect) {
       if (on) { langFull.textContent = li.dataset.full; langCode.textContent = li.dataset.code; }
     });
   };
+  /**
+   * Hide the language menu and reset the button's aria-expanded state.
+   */
   const closeLang = () => { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); };
   markLang();
   langBtn.addEventListener('click', e => {
@@ -532,6 +671,10 @@ if (langSelect) {
 }
 
 /* ---------- Share ---------- */
+/**
+ * Share the page via the Web Share API, falling back to clipboard copy.
+ * * User-cancel and other share errors are swallowed silently.
+ */
 async function sharePage(){
   const data = { title: document.title, url: location.href };
   try {
@@ -550,6 +693,9 @@ const contactForm = document.getElementById('contactForm');
 const contactStatus = document.getElementById('contactStatus');
 const cfSend = document.getElementById('cfSend');
 
+/**
+ * Hide the contact sheet dialog.
+ */
 function closeContact(){ if (contactSheet) contactSheet.hidden = true; }
 contactBtns.forEach(btn => btn.addEventListener('click', () => {
   if (!contactSheet) return;
@@ -564,6 +710,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && contactShe
 if (contactForm) contactForm.addEventListener('submit', async ev => {
   ev.preventDefault();
   if (cfSend.disabled) return;
+  /**
+   * Show a validation or result message in the contact sheet.
+   * * @param {string} msg - localized message text
+   * * @param {boolean} ok - true = success styling, false = error styling
+   */
   const status = (msg, ok) => {
     contactStatus.hidden = false;
     contactStatus.textContent = msg;
