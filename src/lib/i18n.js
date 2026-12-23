@@ -15,7 +15,13 @@
 // Level names and figure labels (ATCK/USER) are translated UI copy; there is
 // no typed-input payload in this game, so every visible string is localized.
 
-const LANG = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+const LANG = (function resolveLang() {
+  if (typeof document === 'undefined') return 'en';
+  const code = document.documentElement.dataset.lang;
+  if (code) return String(code).toLowerCase();
+  const tag = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  return tag || 'en';
+})();
 
 const STR = {
   en: {
@@ -939,6 +945,21 @@ const dict = STR[LANG] || STR.en;
  * @param {object} [vars] - optional {name} placeholder substitutions
  * @returns {string} translated string; falls back to English, then the key itself
  */
+/**
+ * Translate a key for an explicit language, interpolating `{name}` placeholders.
+ * @param {string} lang - dictionary key (e.g. 'zh', 'vn')
+ * @param {string} key
+ * @param {Object<string,string|number>} [vars]
+ * @returns {string}
+ */
+export function translate(lang, key, vars) {
+  const d = STR[lang] || STR.en;
+  let s = d[key] !== undefined ? d[key] : STR.en[key];
+  if (s === undefined) s = key;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+  return s;
+}
+
 export function t(key, vars) {
   let s = dict[key] !== undefined ? dict[key] : STR.en[key];
   if (s === undefined) s = key;

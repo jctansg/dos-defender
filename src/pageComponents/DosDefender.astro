@@ -1,0 +1,188 @@
+---
+import { translate } from '../lib/i18n.js';
+import { BASE, localeOf, localizedHref } from '../lib/locales.js';
+
+const { lang = 'en' } = Astro.props;
+const t = (key, vars) => translate(lang, key, vars);
+const current = localeOf(lang);
+---
+
+<header class="topbar">
+  <div class="bar">
+    <div class="brand">
+      <span class="seal" aria-hidden="true"><img class="sealImg" src={`${BASE}/icon.svg`} alt="" width="34" height="34"></span>
+      <span class="brandText">
+        <b data-i18n="brand.name">{t('brand.name')}</b>
+      </span>
+    </div>
+    <div class="barRight">
+      <div class="lang-select" id="langSelect">
+        <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="lang-full">{current.label}</span><span class="lang-code">{current.short}</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-value={localizedHref('en')} data-full="English" data-code="EN" aria-selected={lang === 'en' ? 'true' : 'false'} data-lang="en">English</li>
+          <li role="option" data-value={localizedHref('zh')} data-full="中文" data-code="ZH" aria-selected={lang === 'zh' ? 'true' : 'false'} data-lang="zh">中文</li>
+          <li role="option" data-value={localizedHref('hi')} data-full="हिन्दी" data-code="HI" aria-selected={lang === 'hi' ? 'true' : 'false'} data-lang="hi">हिन्दी</li>
+          <li role="option" data-value={localizedHref('es')} data-full="Español" data-code="ES" aria-selected={lang === 'es' ? 'true' : 'false'} data-lang="es">Español</li>
+          <li role="option" data-value={localizedHref('fr')} data-full="Français" data-code="FR" aria-selected={lang === 'fr' ? 'true' : 'false'} data-lang="fr">Français</li>
+          <li role="option" data-value={localizedHref('id')} data-full="Bahasa Indonesia" data-code="ID" aria-selected={lang === 'id' ? 'true' : 'false'} data-lang="id">Bahasa Indonesia</li>
+          <li role="option" data-value={localizedHref('pt')} data-full="Português" data-code="PT" aria-selected={lang === 'pt' ? 'true' : 'false'} data-lang="pt">Português</li>
+          <li role="option" data-value={localizedHref('ru')} data-full="Русский" data-code="RU" aria-selected={lang === 'ru' ? 'true' : 'false'} data-lang="ru">Русский</li>
+          <li role="option" data-value={localizedHref('ar')} data-full="العربية" data-code="AR" aria-selected={lang === 'ar' ? 'true' : 'false'} data-lang="ar">العربية</li>
+          <li role="option" data-value={localizedHref('ja')} data-full="日本語" data-code="JA" aria-selected={lang === 'ja' ? 'true' : 'false'} data-lang="ja">日本語</li>
+          <li role="option" data-value={localizedHref('ko')} data-full="한국어" data-code="KO" aria-selected={lang === 'ko' ? 'true' : 'false'} data-lang="ko">한국어</li>
+          <li role="option" data-value={localizedHref('vn')} data-full="Tiếng Việt" data-code="VN" aria-selected={lang === 'vn' ? 'true' : 'false'} data-lang="vn">Tiếng Việt</li>
+        </ul>
+      </div>
+      <button class="shareBtn" id="shareBtn" type="button" data-i18n-attr="aria-label:nav.share;title:nav.share" aria-label={t('nav.share')} title={t('nav.share')}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span class="shareTxt" data-i18n="nav.share">{t('nav.share')}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="grid-bg"></div>
+
+<!-- START -->
+<div class="screen active" id="startScreen">
+  <p class="eyebrow" data-i18n="start.eyebrow">{t('start.eyebrow')}</p>
+  <div class="title-main">DOS<br>DEFENDER</div>
+  <div class="title-sub" data-i18n="start.sub">{t('start.sub')}</div>
+
+  <div class="desc-box" data-i18n-html="start.descHtml" set:html={t('start.descHtml')}></div>
+
+  <div class="icons-demo">
+    <div class="icon-card">
+      <svg width="48" height="62" viewBox="0 0 48 62" xmlns="http://www.w3.org/2000/svg">
+        <!-- attacker icon preview -->
+        <defs><radialGradient id="ha" cx="50%" cy="35%" r="60%"><stop offset="0%" stop-color="#ff4466"/><stop offset="100%" stop-color="#aa1133"/></radialGradient>
+        <linearGradient id="ba" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cc1133"/><stop offset="100%" stop-color="#880022"/></linearGradient></defs>
+        <rect x="10" y="32" width="28" height="22" rx="5" fill="url(#ba)"/>
+        <circle cx="24" cy="18" r="13" fill="url(#ha)"/>
+        <circle cx="18" cy="17" r="3" fill="rgba(0,0,0,0.7)"/>
+        <circle cx="30" cy="17" r="3" fill="rgba(0,0,0,0.7)"/>
+        <line x1="17" y1="24" x2="31" y2="24" stroke="rgba(0,0,0,0.6)" stroke-width="1.5"/>
+        <rect x="18" y="22" width="4" height="3" rx="0.5" fill="white"/>
+        <rect x="23" y="22" width="4" height="3" rx="0.5" fill="white"/>
+      </svg>
+      <span class="lbl b" data-i18n="start.attacker">{t('start.attacker')}</span>
+    </div>
+    <div style="font-size:11px;color:rgba(0,255,136,0.3);padding:0 2px;margin-top:-12px" data-i18n="start.vs">{t('start.vs')}</div>
+    <div class="icon-card">
+      <svg width="48" height="62" viewBox="0 0 48 62" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="hu" cx="50%" cy="35%" r="60%"><stop offset="0%" stop-color="#00ff99"/><stop offset="100%" stop-color="#00aa55"/></radialGradient>
+        <linearGradient id="bu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00aa55"/><stop offset="100%" stop-color="#006633"/></linearGradient></defs>
+        <rect x="10" y="32" width="28" height="22" rx="5" fill="url(#bu)"/>
+        <circle cx="24" cy="18" r="13" fill="url(#hu)"/>
+        <circle cx="18" cy="16" r="2.5" fill="#003322"/>
+        <circle cx="30" cy="16" r="2.5" fill="#003322"/>
+        <path d="M 18 23 Q 24 28 30 23" stroke="#003322" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="lbl g" data-i18n="start.user">{t('start.user')}</span>
+    </div>
+  </div>
+
+  <button class="start-btn" id="startBtn" type="button" data-i18n="start.boot">{t('start.boot')}</button>
+
+  <label class="sound-row" id="soundToggle">
+    <div class="toggle-track on" id="toggleTrack"><div class="toggle-thumb"></div></div>
+    <span id="soundLabel" data-i18n="sound.on">{t('sound.on')}</span>
+  </label>
+    <div class="footIcons">
+    <button class="footIcon" type="button" data-foot-share data-i18n-attr="aria-label:foot.share;title:foot.share" aria-label={t('foot.share')} title={t('foot.share')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+    <button class="footIcon" type="button" data-contact-open data-i18n-attr="aria-label:foot.contact;title:foot.contact" aria-label={t('foot.contact')} title={t('foot.contact')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+    <a class="footIcon" href="https://github.com/jctansg" target="_blank" rel="noopener" data-i18n-attr="aria-label:foot.gh;title:foot.gh" aria-label={t('foot.gh')} title={t('foot.gh')}><svg class="gh" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+    </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="gameScreen">
+  <div class="hud">
+    <div class="hud-stat">
+      <div class="hlbl" data-i18n="hud.served">{t('hud.served')}</div>
+      <div class="hnum g" id="scoreDisplay">0</div>
+    </div>
+    <div class="hud-stat">
+      <div class="hlbl" data-i18n="hud.falsePos">{t('hud.falsePos')}</div>
+      <div class="hnum r" id="penaltyDisplay">0</div>
+    </div>
+    <div class="load-group">
+      <div class="load-top"><span data-i18n="hud.load">{t('hud.load')}</span><span id="loadPct">0%</span></div>
+      <div class="load-bg"><div class="load-fill" id="loadBar"></div></div>
+    </div>
+    <div class="hud-stat">
+      <div class="hlbl" data-i18n="hud.filtered">{t('hud.filtered')}</div>
+      <div class="hnum" id="filteredDisplay">0</div>
+    </div>
+    <div class="lvl-badge" id="lvlBadge">
+      <span style="font-size:clamp(6px,1.6vw,8px);letter-spacing:1px" data-i18n="hud.lvl">{t('hud.lvl')}</span>
+      <span class="lvl-num" id="levelDisplay">1</span>
+    </div>
+    <div class="xp-group">
+      <div class="hlbl" data-i18n="hud.xp">{t('hud.xp')}</div>
+      <div class="xp-bg"><div class="xp-fill" id="xpBar"></div></div>
+    </div>
+  </div>
+  <canvas id="canvas"></canvas>
+  <div id="lvlBanner">⬆ LEVEL 2</div>
+</div>
+
+<!-- END -->
+<div class="screen" id="endScreen">
+  <div class="end-icon">💥</div>
+  <div class="end-title" data-i18n="end.title">{t('end.title')}</div>
+  <div class="end-sub" data-i18n="end.sub">{t('end.sub')}</div>
+  <div class="report">
+    <div class="report-title" data-i18n="report.title">{t('report.title')}</div>
+    <div class="rrow"><span class="rk" data-i18n="report.served">{t('report.served')}</span><span class="rv g" id="r-score">0</span></div>
+    <div class="rrow"><span class="rk" data-i18n="report.filtered">{t('report.filtered')}</span><span class="rv g" id="r-filtered">0</span></div>
+    <div class="rrow"><span class="rk" data-i18n="report.falsePos">{t('report.falsePos')}</span><span class="rv b" id="r-penalty">0</span></div>
+    <div class="rrow"><span class="rk" data-i18n="report.level">{t('report.level')}</span><span class="rv w" id="r-level">1</span></div>
+    <div class="rrow"><span class="rk" data-i18n="report.peak">{t('report.peak')}</span><span class="rv w" id="r-peakload">0%</span></div>
+    <div class="rrow"><span class="rk" data-i18n="report.uptime">{t('report.uptime')}</span><span class="rv" id="r-uptime">0s</span></div>
+    <div class="report-sum" id="r-summary"></div>
+  </div>
+  <div class="end-btns">
+    <button class="end-btn" id="menuBtn" type="button" data-i18n="end.menu">{t('end.menu')}</button>
+    <button class="end-btn primary" id="retryBtn" type="button" data-i18n="end.retry">{t('end.retry')}</button>
+  </div>
+    <div class="footIcons">
+    <button class="footIcon" type="button" data-foot-share data-i18n-attr="aria-label:foot.share;title:foot.share" aria-label={t('foot.share')} title={t('foot.share')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+    <button class="footIcon" type="button" data-contact-open data-i18n-attr="aria-label:foot.contact;title:foot.contact" aria-label={t('foot.contact')} title={t('foot.contact')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+    <a class="footIcon" href="https://github.com/jctansg" target="_blank" rel="noopener" data-i18n-attr="aria-label:foot.gh;title:foot.gh" aria-label={t('foot.gh')} title={t('foot.gh')}><svg class="gh" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+    </div>
+</div>
+
+<div class="sheet" id="contactSheet" hidden>
+  <div class="sheetBackdrop" data-close-contact></div>
+  <div class="contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="contactHead">
+      <div class="contactTitleWrap">
+        <span class="contactBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span>
+        <h2 id="contactTitle" data-i18n="contact.title">{t('contact.title')}</h2>
+      </div>
+      <button class="contactClose" type="button" data-close-contact aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="contactForm" novalidate>
+      <label class="cField"><span data-i18n="contact.name">{t('contact.name')}</span>
+        <input class="input" id="cfName" name="name" type="text" required maxlength="100" autocomplete="name">
+      </label>
+      <label class="cField"><span data-i18n="contact.email">{t('contact.email')}</span>
+        <input class="input" id="cfEmail" name="email" type="email" required maxlength="200" autocomplete="email">
+      </label>
+      <label class="cField"><span data-i18n="contact.message">{t('contact.message')}</span>
+        <textarea class="input" id="cfMessage" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </label>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="cSend" id="cfSend" type="submit"><span data-i18n="contact.send">{t('contact.send')}</span></button>
+      <p class="cStatus" id="contactStatus" role="status" hidden></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  import '../scripts/app.js';
+</script>
